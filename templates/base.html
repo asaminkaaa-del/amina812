@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ t.brand_name }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="topbar">
+        <a class="logo" href="{{ url_for('index') }}">
+            <span class="logo-mark">TN</span>
+            <span>{{ t.brand_name }}</span>
+        </a>
+        <nav class="nav">
+            <a href="{{ url_for('index') }}">{{ t.catalog }}</a>
+            <a href="{{ url_for('cart') }}">{{ t.cart }} <span class="badge">{{ cart_count }}</span></a>
+            <a href="{{ url_for('account') }}">{{ t.account }}</a>
+            <a href="{{ url_for('admin') }}">{{ t.admin }}</a>
+        </nav>
+        <div class="language-switcher" aria-label="Language">
+            {% for code in languages %}
+                <a class="{{ 'active' if code == lang else '' }}" href="{{ request.path }}?lang={{ code }}">{{ code.upper() }}</a>
+            {% endfor %}
+        </div>
+    </header>
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

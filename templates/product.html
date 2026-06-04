@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="product-detail">
+    <div class="detail-image">
+        <img src="{{ product.image }}" alt="{{ product.name }}">
+    </div>
+    <div class="detail-info">
+        <span class="category-pill">{{ category_labels[product.category][lang] }}</span>
+        <h1>{{ product.name }}</h1>
+        <p class="brand">{{ product.brand }}</p>
+        <p class="detail-price">{{ format_price(product.price) }}</p>
+        <h2>{{ t.description }}</h2>
+        <p>{{ product.description[lang] }}</p>
+        <form method="post" action="{{ url_for('add_to_cart', product_id=product.id) }}">
+            <button class="primary-button large" type="submit">{{ t.add_to_cart }}</button>
+        </form>
+    </div>
+</section>
+{% endblock %}

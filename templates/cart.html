@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-head">
+    <h1>{{ t.cart }}</h1>
+</section>
+
+{% if items %}
+    <form class="cart-list" method="post" action="{{ url_for('cart') }}">
+        {% for item in items %}
+            <article class="cart-row">
+                <img src="{{ item.product.image }}" alt="{{ item.product.name }}">
+                <div>
+                    <h3>{{ item.product.name }}</h3>
+                    <p>{{ item.product.brand }} · {{ format_price(item.product.price) }}</p>
+                </div>
+                <label>
+                    {{ t.quantity }}
+                    <input type="number" min="0" name="qty_{{ item.product.id }}" value="{{ item.quantity }}">
+                </label>
+                <strong>{{ format_price(item.subtotal) }}</strong>
+            </article>
+        {% endfor %}
+        <div class="cart-summary">
+            <button class="secondary-button" type="submit">{{ t.update_cart }}</button>
+            <span>{{ t.total }}: <strong>{{ format_price(total) }}</strong></span>
+        </div>
+    </form>
+    <form method="post" action="{{ url_for('checkout') }}" class="checkout-form">
+        <button class="primary-button large" type="submit">{{ t.checkout }}</button>
+    </form>
+{% else %}
+    <p class="empty-state">{{ t.empty_cart }}</p>
+{% endif %}
+{% endblock %}

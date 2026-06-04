@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero">
+    <div>
+        <p class="eyebrow">{{ t.popular }}</p>
+        <h1>{{ t.catalog }}</h1>
+    </div>
+    <form class="search-panel" action="{{ url_for('index') }}" method="get">
+        <input type="search" name="q" value="{{ selected.q }}" placeholder="{{ t.search_placeholder }}">
+        <button class="primary-button" type="submit">{{ t.search }}</button>
+    </form>
+</section>
+
+<section class="popular-strip">
+    {% for product in popular_products[:5] %}
+        <a class="popular-item" href="{{ url_for('product_detail', product_id=product.id) }}">
+            <img src="{{ product.image }}" alt="{{ product.name }}">
+            <span>{{ product.name }}</span>
+        </a>
+    {% endfor %}
+</section>
+
+<section class="catalog-layout">
+    <aside class="filters">
+        <h2>{{ t.filters }}</h2>
+        <form method="get">
+            <label>
+                {{ t.search }}
+                <input name="q" value="{{ selected.q }}" placeholder="{{ t.search_placeholder }}">
+            </label>
+            <label>
+                {{ t.categories }}
+                <select name="category">
+                    <option value="">{{ t.all_categories }}</option>
+                    {% for key, names in category_labels.items() %}
+                        <option value="{{ key }}" {{ 'selected' if selected.category == key else '' }}>{{ names[lang] }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>
+                {{ t.brand }}
+                <select name="brand">
+                    <option value="">{{ t.all_brands }}</option>
+                    {% for brand in brands %}
+                        <option value="{{ brand }}" {{ 'selected' if selected.brand == brand else '' }}>{{ brand }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <div class="price-grid">
+                <label>{{ t.from }}<input type="number" name="min_price" value="{{ selected.min_price }}"></label>
+                <label>{{ t.to }}<input type="number" name="max_price" value="{{ selected.max_price }}"></label>
+            </div>
+            <button class="primary-button wide" type="submit">{{ t.apply }}</button>
+        </form>
+    </aside>
+
+    <div class="product-grid">
+        {% for product in products %}
+            <article class="product-card">
+                <a href="{{ url_for('product_detail', product_id=product.id) }}" class="product-image-link">
+                    <img src="{{ product.image }}" alt="{{ product.name }}">
+                </a>
+                <div class="product-card-body">
+                    <span class="category-pill">{{ category_labels[product.category][lang] }}</span>
+                    <h3>{{ product.name }}</h3>
+                    <p class="brand">{{ product.brand }}</p>
+                    <p class="price">{{ format_price(product.price) }}</p>
+                    <div class="card-actions">
+                        <form method="post" action="{{ url_for('add_to_cart', product_id=product.id) }}">
+                            <button class="primary-button" type="submit">{{ t.buy }}</button>
+                        </form>
+                        <a class="secondary-button" href="{{ url_for('product_detail', product_id=product.id) }}">{{ t.details }}</a>
+                    </div>
+                </div>
+            </article>
+        {% else %}
+            <p class="empty-state">{{ t.empty_results }}</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

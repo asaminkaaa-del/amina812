@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="admin-layout">
+    <div class="admin-form">
+        <h1>{{ t.add_product }}</h1>
+        <form method="post">
+            <label>{{ t.catalog }}<input name="name" required placeholder="MacBook Pro 14"></label>
+            <label>{{ t.brand }}<input name="brand" required placeholder="Apple"></label>
+            <label>{{ t.category }}
+                <select name="category" required>
+                    {% for key, names in category_labels.items() %}
+                        <option value="{{ key }}">{{ names[lang] }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>{{ t.price }}<input type="number" min="1" name="price" required placeholder="499990"></label>
+            <label>{{ t.photo_url }}<input name="image" required placeholder="https://..."></label>
+            <label>RU<textarea name="description_ru" required></textarea></label>
+            <label>KZ<textarea name="description_kz" required></textarea></label>
+            <label>EN<textarea name="description_en" required></textarea></label>
+            <label class="check-row"><input type="checkbox" name="popular"> {{ t.popular_field }}</label>
+            <button class="primary-button" type="submit">{{ t.add_product }}</button>
+        </form>
+    </div>
+
+    <div class="admin-list">
+        <h2>{{ t.catalog }}</h2>
+        {% for product in products %}
+            <article class="admin-product">
+                <img src="{{ product.image }}" alt="{{ product.name }}">
+                <div>
+                    <strong>{{ product.name }}</strong>
+                    <p>{{ product.brand }} · {{ category_labels[product.category][lang] }} · {{ format_price(product.price) }}</p>
+                </div>
+                <form method="post" action="{{ url_for('delete_product', product_id=product.id) }}">
+                    <button class="danger-button" type="submit">{{ t.delete }}</button>
+                </form>
+            </article>
+        {% endfor %}
+
+        <h2>{{ t.all_orders }}</h2>
+        {% for order in orders %}
+            <article class="order-card">
+                <div class="order-top">
+                    <strong>#{{ order.id }}</strong>
+                    <span>{{ order.customer.name }} · {{ order.customer.email }}</span>
+                </div>
+                {% for item in order['items'] %}
+                    <p>{{ item.quantity }} × {{ item.name }} — {{ format_price(item.subtotal) }}</p>
+                {% endfor %}
+                <strong>{{ t.total }}: {{ format_price(order.total) }}</strong>
+            </article>
+        {% else %}
+            <p class="empty-state">{{ t.no_orders }}</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}
